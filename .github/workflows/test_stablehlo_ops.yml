@@ -33,11 +33,7 @@ jobs:
   test-stablehlo-ops:
     if: ${{ github.repository_owner == 'iree-org' || github.event_name != 'schedule' }}
     runs-on:
-      - self-hosted # Must come first.
-      - persistent-cache
-      - Linux
-      - X64
-      - threadripper
+      - azure-linux-scale 
     env:
       VENV_DIR: ${{ github.workspace }}/.venv
       CONFIG_FILE_PATH: stablehlo_ops/configs/stablehlo_ops_cpu_llvm_sync.json
