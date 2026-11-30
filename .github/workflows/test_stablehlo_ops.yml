@@ -38,7 +38,6 @@ jobs:
       VENV_DIR: ${{ github.workspace }}/.venv
       CONFIG_FILE_PATH: stablehlo_ops/configs/stablehlo_ops_cpu_llvm_sync.json
       HTML_REPORT_PATH: stablehlo_ops/stablehlo_ops_test_report_cpu_llvm_sync.html
-      CACHE_DIR: /home/nod/iree_tests_cache
     steps:
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -64,13 +63,12 @@ jobs:
           source ${VENV_DIR}/bin/activate
           pytest stablehlo_ops/ \
             -rA \
-            --timeout=300 \
             --durations=10 \
             --html=${HTML_REPORT_PATH} \
             --self-contained-html \
             --report-log=/tmp/stablehlo_ops_cpu_logs.json \
             --config-files=${CONFIG_FILE_PATH} \
-            --artifact-directory=${CACHE_DIR}/stablehlo_ops_artifacs
+            -n 4 
       - name: Upload HTML report
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
