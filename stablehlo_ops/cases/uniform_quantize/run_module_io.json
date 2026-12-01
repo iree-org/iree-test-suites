@@ -1,7 +1,7 @@
 {
   "file_name": "static.mlir",
   "inputs": [
-    "../../tensors/5xf32_uniform_dequantize_expressed_values_0.json"
+    "../../tensors/5xf32_-100_-1.3_0.24_0.26_100.json"
   ],
   "dynamic_file_name": "dynamic.mlir"
 }

@@ -1,8 +1,8 @@
 {
   "file_name": "static.mlir",
   "inputs": [
-    "../../tensors/3xi32_broadcast_rows_0.json",
-    "../../tensors/2xi32_select_choose_2.json"
+    "../../tensors/3xi32_1_2_3.json",
+    "../../tensors/2xi32_3_4.json"
   ],
   "dynamic_file_name": "dynamic.mlir"
 }

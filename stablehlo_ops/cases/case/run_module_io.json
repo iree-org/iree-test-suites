@@ -1,7 +1,7 @@
 {
   "file_name": "static.mlir",
   "inputs": [
-    "../../tensors/i32_dynamic_slice_window_1.json",
-    "../../tensors/3xi32_broadcast_rows_0.json"
+    "../../tensors/i32_1.json",
+    "../../tensors/3xi32_1_2_3.json"
   ]
 }

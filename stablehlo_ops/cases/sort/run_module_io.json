@@ -1,8 +1,8 @@
 {
   "file_name": "static.mlir",
   "inputs": [
-    "../../tensors/4xi32_sort_ascending_i32_with_indices_0.json",
-    "../../tensors/4xi32_sort_ascending_i32_with_indices_1.json"
+    "../../tensors/4xi32_3_1_3_2.json",
+    "../../tensors/4xi32_0_to_3.json"
   ],
   "dynamic_file_name": "dynamic.mlir"
 }

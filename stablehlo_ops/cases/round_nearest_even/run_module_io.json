@@ -1,7 +1,7 @@
 {
   "file_name": "static.mlir",
   "inputs": [
-    "../../tensors/4xf32_round_nearest_afz_f32_vector_0.json"
+    "../../tensors/4xf32_-1.5_-0.5_0.5_1.5.json"
   ],
   "dynamic_file_name": "dynamic.mlir"
 }

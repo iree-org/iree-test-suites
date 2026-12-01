@@ -2,6 +2,6 @@
   "file_name": "../static.mlir",
   "inputs": [
     "../../../tensors/i1_false.json",
-    "../../../tensors/3xi32_broadcast_rows_0.json"
+    "../../../tensors/3xi32_1_2_3.json"
   ]
 }

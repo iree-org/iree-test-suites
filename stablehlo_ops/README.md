@@ -20,9 +20,9 @@ cases/
     dynamic.mlir
 
 tensors/
-  1xf32_a.json
-  10xf32_a.json
-  10xf32_b.json
+  1xf32_-2.json
+  10xf32_repeat_-2_-1_0_1_2.json
+  10xf32_repeat_1_2_3_-1_-2.json
 
 test_driver/
   __init__.py
@@ -106,7 +106,7 @@ pytest cases/abs/
      "file_name": "static.mlir",
      "dynamic_file_name": "dynamic.mlir",
      "inputs": [
-       "../../tensors/10xf32_a.json"
+       "../../tensors/10xf32_repeat_-2_-1_0_1_2.json"
      ]
    }
    ```
@@ -114,6 +114,7 @@ pytest cases/abs/
 All paths are relative to the manifest. Inputs are ordered function arguments.
 Each module must define its entry point as `@main`.
 
+Tensor filenames give the shape and element type, followed by the values in row-major order or a pattern such as `1_to_9` or `repeat_-2_-1_0_1_2`.
 Tensor fixtures are stored as readable JSON. Each file specifies the NumPy dtype, shape, and values.
 
 ```json
