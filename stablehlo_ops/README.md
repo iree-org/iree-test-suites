@@ -1,9 +1,8 @@
 # StableHLO Ops Test Suite
 
 This suite contains MLIR snippets for most StableHLO operations. Each test
-passes the same inputs to the static and dynamic versions of an operation.
-The StableHLO interpreter runs the static version once to compute the expected
-output tensors for both versions.
+compares the compiled result against the StableHLO interpreter. Cases that
+exercise dynamic shapes run a second module with the same inputs and expected outputs.
 
 ## Overview
 
@@ -36,7 +35,7 @@ configs/
 
 - `cases` groups tests by operation. Each `run_module_io.json` file connects the MLIR modules to their inputs.
 - `tensors` holds the shared input tensors.
-- `test_driver` contains the pytest plugin that collects and runs the cases. It runs `iree-compile` and `iree-run-module` on both variants and uses the interpreter on the static variant to compute the reference outputs.
+- `test_driver` contains the pytest plugin that collects and runs the cases. It runs `iree-compile` and `iree-run-module` on each listed variant and uses the interpreter on the static variant to compute the reference outputs.
 - `configs` contains flags for `iree-compile` and `iree-run-module`, along with expected test failures.
 
 ## Installation
@@ -99,8 +98,8 @@ pytest cases/abs/
    }
    ```
 
-2. Write the corresponding dynamic module at `cases/abs/dynamic.mlir`
-   and add one test description at `cases/abs/run_module_io.json`:
+2. Add a manifest at `cases/abs/run_module_io.json`. When testing dynamic shapes,
+   write the corresponding module and include `dynamic_file_name` as shown below.
 
    ```json
    {

@@ -67,7 +67,9 @@ def pytest_collect_file(
 class StablehloFile(pytest.File):
     def collect(self) -> Iterator[pytest.Function]:
         case = read_json(self.path)
-        sources = {"static": case["file_name"], "dynamic": case["dynamic_file_name"]}
+        sources = {"static": case["file_name"]}
+        if "dynamic_file_name" in case:
+            sources["dynamic"] = case["dynamic_file_name"]
         for variant, name in sources.items():
             if not (self.path.parent / name).is_file():
                 raise self.CollectError(f"Missing {variant} MLIR: {name}")
@@ -140,4 +142,4 @@ def run_pair(
         f"{path.parent.name}/{variant}" in backend.get("skip_compile_tests", [])
         for variant in sources
     ):
-        pytest.skip("Both variants included in skip_compile_tests")
+        pytest.skip("All variants included in skip_compile_tests")

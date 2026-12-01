@@ -1,0 +1,7 @@
+{
+  "file_name": "static.mlir",
+  "inputs": [
+    "../../tensors/i32_interprets_add_0.json",
+    "../../tensors/3xi32_broadcast_rows_0.json"
+  ]
+}
