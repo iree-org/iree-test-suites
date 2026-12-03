@@ -19,7 +19,14 @@ def evaluate(source: Path, inputs: list[np.ndarray]) -> list[np.ndarray]:
             source = fallback
         module = ir.Module.parse(source.read_text())
         module.operation.verify()
-        results = stablehlo.eval_module(
-            module, [ir.DenseElementsAttr.get(value) for value in inputs]
-        )
+        main = ir.SymbolTable(module.operation)["main"]
+        arguments = main.regions[0].blocks[0].arguments
+        attributes = []
+        for value, argument in zip(inputs, arguments, strict=True):
+            element_type = ir.RankedTensorType(argument.type).element_type
+            signless = (
+                not isinstance(element_type, ir.IntegerType) or element_type.is_signless
+            )
+            attributes.append(ir.DenseElementsAttr.get(value, signless=signless))
+        results = stablehlo.eval_module(module, attributes)
         return [np.array(result) for result in results]

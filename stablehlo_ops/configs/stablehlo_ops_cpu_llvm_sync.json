@@ -9,10 +9,9 @@
   "iree_run_module_flags": [
     "--device=local-sync"
   ],
-  "skip_compile_tests": [],
-  "skip_run_tests": [],
   "expected_compile_failures": [
     "after_all/dynamic",
+    "all_gather/dynamic",
     "dynamic_conv/dynamic",
     "dynamic_conv/static",
     "dynamic_gather/dynamic",
@@ -23,8 +22,9 @@
     "dynamic_update_slice/dynamic",
     "optimization_barrier/dynamic",
     "reduce_precision/dynamic",
-    "reduce_window/dynamic",
-    "rng_bit_generator/dynamic"
+    "reduce_window/dynamic"
   ],
-  "expected_run_failures": []
+  "expected_run_failures": {
+    "all_gather/static": "UNIMPLEMENTED; collectives not implemented"
+  }
 }

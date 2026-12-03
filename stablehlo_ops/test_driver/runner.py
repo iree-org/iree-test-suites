@@ -66,10 +66,10 @@ def run_module(
     input_files: list[Path],
     config: dict[str, Any],
     vmfb: Path,
-    expected: list[np.ndarray],
+    expected: list[np.ndarray] | None,
 ) -> None:
     work = vmfb.parent
-    outputs = [work / f"actual_{index}.npy" for index in range(len(expected))]
+    outputs = [work / f"actual_{index}.npy" for index in range(len(expected or []))]
     command = [
         "iree-run-module",
         f"--module={vmfb}",
@@ -79,6 +79,8 @@ def run_module(
         *(f"--output=@{output}" for output in outputs),
     ]
     run_command(command, config.get("run_timeout", 30))
+    if expected is None:
+        return
     for index, (output, reference) in enumerate(zip(outputs, expected, strict=True)):
         if not output.is_file():
             raise RunnerError(f"IREE did not produce output {index}")
