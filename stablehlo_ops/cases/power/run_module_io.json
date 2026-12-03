@@ -1,0 +1,8 @@
+{
+  "file_name": "static.mlir",
+  "inputs": [
+    "../../tensors/3xf32_0.25_1_4.json",
+    "../../tensors/3xf32_1.5_-2_0.25.json"
+  ],
+  "dynamic_file_name": "dynamic.mlir"
+}
