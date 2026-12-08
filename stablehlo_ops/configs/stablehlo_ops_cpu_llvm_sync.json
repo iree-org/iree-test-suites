@@ -12,6 +12,11 @@
   "expected_compile_failures": [
     "after_all/dynamic",
     "all_gather/dynamic",
+    "all_reduce/dynamic",
+    "all_to_all/dynamic",
+    "collective_broadcast/dynamic",
+    "collective_broadcast/static",
+    "collective_permute/dynamic",
     "dynamic_conv/dynamic",
     "dynamic_conv/static",
     "dynamic_gather/dynamic",
@@ -22,9 +27,14 @@
     "dynamic_update_slice/dynamic",
     "optimization_barrier/dynamic",
     "reduce_precision/dynamic",
+    "reduce_scatter/dynamic",
     "reduce_window/dynamic"
   ],
   "expected_run_failures": {
-    "all_gather/static": "UNIMPLEMENTED; collectives not implemented"
+    "all_gather/static": "UNIMPLEMENTED; collectives not implemented",
+    "all_reduce/static": "UNIMPLEMENTED; collectives not implemented",
+    "all_to_all/static": "UNIMPLEMENTED; collectives not implemented",
+    "collective_permute/static": "UNIMPLEMENTED; collectives not implemented",
+    "reduce_scatter/static": "UNIMPLEMENTED; collectives not implemented"
   }
 }
