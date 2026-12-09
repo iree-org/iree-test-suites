@@ -96,7 +96,9 @@ def run_pair(
     def check(stage: str, identifier: str, action: Callable[[], None]) -> bool:
         configured = backend.get(f"expected_{stage}_failures", [])
         expected = not config.getoption("ignore_xfails") and identifier in configured
-        diagnostic = configured.get(identifier) if isinstance(configured, dict) else None
+        diagnostic = (
+            configured.get(identifier) if isinstance(configured, dict) else None
+        )
         try:
             action()
         except RunnerError as error:
@@ -125,18 +127,9 @@ def run_pair(
 
         if runnable:
             inputs = [read_tensor(path.parent / name) for name in case["inputs"]]
-            expected = None
+            expected = evaluate(path.parent / case["file_name"], inputs)
             input_files = save_iree_inputs(tmp_path, inputs)
             for identifier, vmfb in runnable:
-                # A diagnostic-specific runtime failure can be exercised without
-                # evaluating an op that the reference interpreter cannot run.
-                runtime_failures = backend.get("expected_run_failures", [])
-                if isinstance(runtime_failures, dict) and identifier in runtime_failures:
-                    action = partial(run_module, input_files, backend, vmfb, None)
-                    if not check("run", identifier, action):
-                        continue
-                if expected is None:
-                    expected = evaluate(path.parent / case["file_name"], inputs)
                 run_action = partial(run_module, input_files, backend, vmfb, expected)
                 check("run", identifier, run_action)
 

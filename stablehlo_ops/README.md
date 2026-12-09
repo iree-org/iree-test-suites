@@ -40,7 +40,7 @@ configs/
 
 ## Installation
 
-The pinned StableHLO interpreter wheel requires CPython 3.11 on Linux x86_64.
+The suite uses the StableHLO 1.27 development wheel with CPython 3.11 on Linux x86_64.
 Install the base requirements from the `stablehlo_ops/` directory.
 
 ```bash
@@ -129,6 +129,11 @@ The runner compares integer and boolean outputs exactly. Floating-point outputs
 use suite-wide tolerances of `rtol=1e-5` and `atol=1e-8`. NaNs compare unequal.
 The StableHLO interpreter computes the expected tensors, so the manifest needs no
 `expected_output` paths.
+
+For a module with `mhlo.num_replicas`, the reference interpreter runs the static
+function on that many logical replicas using `interpreter.run_parallel`. Each
+replica receives the same input tensors listed in `run_module_io.json`. The
+driver uses replica zero's outputs for comparison with its single IREE invocation.
 
 When a case supplies `stablehlo_interpreter_fallback.mlir` beside its manifest,
 the interpreter evaluates that module with the same inputs.

@@ -1,4 +1,4 @@
-module {
+module attributes {mhlo.num_replicas = 2 : i32} {
   func.func @main(%input: tensor<?x2xi32>) -> tensor<?x4xi32> {
     %result = "stablehlo.all_gather"(%input) {
       all_gather_dim = 1 : i64,
