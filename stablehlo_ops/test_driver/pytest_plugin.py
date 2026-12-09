@@ -94,13 +94,16 @@ def run_pair(
     known_failures = []
 
     def check(stage: str, identifier: str, action: Callable[[], None]) -> bool:
-        expected = not config.getoption("ignore_xfails") and identifier in backend.get(
-            f"expected_{stage}_failures", []
+        configured = backend.get(f"expected_{stage}_failures", [])
+        expected = not config.getoption("ignore_xfails") and identifier in configured
+        diagnostic = (
+            configured.get(identifier) if isinstance(configured, dict) else None
         )
         try:
             action()
         except RunnerError as error:
-            issues = known_failures if expected else failures
+            matches = expected and (diagnostic is None or diagnostic in str(error))
+            issues = known_failures if matches else failures
             issues.append(f"{identifier} {stage}: {error}")
             return False
         if expected:
@@ -113,16 +116,12 @@ def run_pair(
         runnable = []
         for variant, name in sources.items():
             identifier = f"{path.parent.name}/{variant}"
-            if identifier in backend.get("skip_compile_tests", []):
-                continue
             work = tmp_path / variant
             work.mkdir()
             vmfb = work / "module.vmfb"
             compile_action = partial(compile_module, path.parent / name, backend, vmfb)
-            if check("compile", identifier, compile_action) and not (
-                case.get("compile_only_reason")
-                or config.getoption("skip_all_runs")
-                or identifier in backend.get("skip_run_tests", [])
+            if check("compile", identifier, compile_action) and not config.getoption(
+                "skip_all_runs"
             ):
                 runnable.append((identifier, vmfb))
 
@@ -138,8 +137,3 @@ def run_pair(
         pytest.fail("\n".join(failures), pytrace=False)
     if known_failures:
         pytest.xfail("\n".join(known_failures))
-    if all(
-        f"{path.parent.name}/{variant}" in backend.get("skip_compile_tests", [])
-        for variant in sources
-    ):
-        pytest.skip("All variants included in skip_compile_tests")
