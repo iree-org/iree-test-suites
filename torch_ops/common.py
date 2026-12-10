@@ -369,13 +369,7 @@ class CommonConfig:
 
         self.compare_results(self.expected_output, output_files)
 
-    def rocprofv3(
-        self,
-        iree_run_flags,
-        golden_time_ms=float("nan"),
-        tolerance_factor=1.1,
-        return_golden_time=False,
-    ):
+    def rocprofv3(self, iree_run_flags):
         module = self.test_dir / self.vmfb_name
         function = self.function_name
         input_flags = self.get_input_flags()
@@ -407,22 +401,9 @@ class CommonConfig:
         with open(real_output) as f:
             data = json.load(f)
         real_time_ns = data["rocprofiler-sdk-tool"][0]["summary"][0]["stats"]["min"]
-        real_time_ms = real_time_ns / 1e6
-        if return_golden_time:
-            return real_time_ms
-        threshold = golden_time_ms * tolerance_factor
-        assert real_time_ms <= threshold, (
-            f"Benchmark failed: reported_time {real_time_ms:.3f} ms exceeds "
-            f"golden_time {golden_time_ms:.3f} ms * tolerance_factor {tolerance_factor} = {threshold:.3f} ms."
-        )
+        return real_time_ns / 1e6
 
-    def iree_benchmark_module(
-        self,
-        iree_run_flags,
-        golden_time_ms=float("nan"),
-        tolerance_factor=1.1,
-        return_golden_time=False,
-    ):
+    def iree_benchmark_module(self, iree_run_flags):
         module = self.test_dir / self.vmfb_name
         function = self.function_name
         input_flags = self.get_input_flags()
@@ -443,14 +424,7 @@ class CommonConfig:
             )
 
         output = json.loads(proc.stdout.decode("utf-8"))
-        real_time_ms = output["benchmarks"][0]["real_time"]
-        if return_golden_time:
-            return real_time_ms
-        threshold = golden_time_ms * tolerance_factor
-        assert real_time_ms <= threshold, (
-            f"Benchmark failed: reported_time {real_time_ms:.3f} ms exceeds "
-            f"golden_time {golden_time_ms:.3f} ms * tolerance_factor {tolerance_factor} = {threshold:.3f} ms."
-        )
+        return output["benchmarks"][0]["real_time"]
 
     def report_golden_time(
         self, iree_compile_flags, iree_run_flags, use_rocprofv3=False
@@ -460,7 +434,7 @@ class CommonConfig:
         is_hip = "--iree-hal-target-device=hip" in iree_compile_flags
         if use_rocprofv3:
             func = self.rocprofv3
-        golden_time = func(iree_run_flags, return_golden_time=True)
+        golden_time = func(iree_run_flags)
         # 10% is added for variance.
         return golden_time * 1.1
 
@@ -472,6 +446,7 @@ class CommonConfig:
         tolerance_factor=1.1,
         skip_run=False,
         use_rocprofv3=False,
+        record_property=None,
     ):
         """Run benchmark test
         iree-compile \
@@ -503,9 +478,16 @@ class CommonConfig:
             return
 
         if use_rocprofv3:
-            self.rocprofv3(iree_run_flags, golden_time_ms, tolerance_factor)
-            return
-        self.iree_benchmark_module(iree_run_flags, golden_time_ms, tolerance_factor)
+            real_time_ms = self.rocprofv3(iree_run_flags)
+        else:
+            real_time_ms = self.iree_benchmark_module(iree_run_flags)
+        if record_property:
+            record_property("reported_time_ms", real_time_ms)
+        threshold = golden_time_ms * tolerance_factor
+        assert real_time_ms <= threshold, (
+            f"Benchmark failed: reported_time {real_time_ms:.3f} ms exceeds "
+            f"golden_time {golden_time_ms:.3f} ms * tolerance_factor {tolerance_factor} = {threshold:.3f} ms."
+        )
 
     def run_quality_test(self, iree_compile_flags, iree_run_flags, skip_run=False):
         """Run differential test.

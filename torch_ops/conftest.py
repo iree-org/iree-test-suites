@@ -123,6 +123,21 @@ def pytest_sessionstart(session):
             session.config.iree_test_configs.append(test_config)
 
 
+def pytest_terminal_summary(terminalreporter):
+    lines = []
+    for outcome in ("passed", "failed"):
+        for report in terminalreporter.stats.get(outcome, []):
+            for name, value in report.user_properties:
+                if name == "reported_time_ms":
+                    lines.append(
+                        f"{outcome.upper()} {report.nodeid}: reported_time {value:.3f} ms"
+                    )
+    if lines:
+        terminalreporter.section("benchmark times")
+        for line in lines:
+            terminalreporter.line(line)
+
+
 def pytest_collect_file(parent, file_path):
     """A test corresponds to a file named ${TEST_DATA_FLAGFILE_NAME}."""
     if file_path.name == TEST_DATA_FLAGFILE_NAME:
@@ -318,11 +333,15 @@ class IreeBenchmarkTest(IreeBaseTest):
                 tolerance_factor=self.tolerance_factor,
                 skip_run=skip_run,
                 use_rocprofv3=self.use_rocprofv3,
+                record_property=self.record_property,
             )
         except IreeRunException as e:
             if not self.expect_compile_success:
                 raise IreeXFailCompileRunException from e
             raise e
+
+    def record_property(self, name, value):
+        self.user_properties.append((name, value))
 
     def reportinfo(self):
         return self.path, 0, f"IREE benchmark test: {self.qualified_name}"
