@@ -40,13 +40,13 @@ jobs:
       HTML_REPORT_PATH: stablehlo_ops/stablehlo_ops_test_report_cpu_llvm_sync.html
     steps:
       - name: Checkout repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: false
 
       # Install Python packages.
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - name: Setup Python venv
@@ -70,7 +70,7 @@ jobs:
             --config-files=${CONFIG_FILE_PATH} \
             -n 4 
       - name: Upload HTML report
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: stablehlo_ops_test_report_cpu_llvm_sync.html
           path: ${{ env.HTML_REPORT_PATH }}
